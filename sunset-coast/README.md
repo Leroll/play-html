@@ -42,15 +42,15 @@ All five runs received the same two lines in Chinese.
 
 ## Run locally
 
-From the repository root, start a static server with Python 3.
+Every file in `demos/` is a standalone single HTML file—**double-click any `.html` file to open it directly in a WebGL 2 browser**, with no server required. Run 01 fetches Three.js and OrbitControls from jsDelivr; runs 02–05 work completely offline.
+
+If you want to run the 5-scene switcher (`index.html`) locally (which embeds the demos in an `<iframe>` and hides their text overlays), start any local static server from the repository root so browser local-file cross-origin rules don't block the switcher:
 
 ```sh
 python3 -m http.server 8000 --bind 127.0.0.1
 ```
 
-Open [the switcher](http://127.0.0.1:8000/sunset-coast/) in a browser with WebGL 2 enabled. The page defaults to run 05. Append `#01` through `#05` to link to a specific scene. Run 01 fetches Three.js and OrbitControls from jsDelivr. Runs 02–05 work offline.
-
-The switcher hides text overlays while a scene is embedded. **Open standalone** opens the original file with its own interface. All five files in `demos/` are unmodified.
+Then open [http://127.0.0.1:8000/sunset-coast/](http://127.0.0.1:8000/sunset-coast/) (defaults to run 05; append `#01`–`#05` to link to a specific scene). **Open standalone** opens the unmodified original file with its own interface.
 
 ## GitHub Pages
 

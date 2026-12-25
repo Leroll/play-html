@@ -22,13 +22,15 @@ Same 2-line Three.js prompt across 5 isolated runs (Jul → Dec 2026). Click the
 
 ## Run locally
 
-From the repository root, start a static server with Python 3.
+Every demo inside `sunset-coast/demos/` is a standalone single HTML file—**double-click any `.html` file to open it directly in your browser**, with no server or build step needed (runs `02–05` work completely offline; run `01` loads Three.js from jsDelivr).
+
+If you also want to run the multi-scene switcher (`index.html`) locally without browser local-file iframe restrictions, serve the repository root with any static server:
 
 ```sh
 python3 -m http.server 8000 --bind 127.0.0.1
 ```
 
-Open [the local gallery](http://127.0.0.1:8000/) and select a project. In Sunset Coast, run 01 loads Three.js and OrbitControls from jsDelivr. Runs 02–05 work offline.
+Then open [http://127.0.0.1:8000/](http://127.0.0.1:8000/).
 
 ## Credits
 
