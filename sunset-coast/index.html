@@ -74,25 +74,25 @@
   p { margin:0; color:#c5cbd6; line-height:1.55 }
   .note { padding-top:16px; margin-top:18px; border-top:1px solid var(--line); font-size:13px }
   .tip { color:var(--muted); margin-top:12px; font-size:13px }
-  @media(max-width:1180px) {
+  @media(max-width:1480px) {
     header { padding-block:calc(9px + env(safe-area-inset-top)) 9px; gap:14px }
-    nav { flex:1; gap:6px }
-    nav a { flex:1; padding:0 9px; height:48px; border-radius:12px; line-height:1.25; flex-direction:column; justify-content:center; gap:3px }
+    nav { flex:1; gap:6px; min-width:0 }
+    nav a { flex:1; min-width:0; padding:0 10px; height:48px; border-radius:12px; font-size:12px; line-height:1.25; flex-direction:column; justify-content:center; gap:3px }
     nav time::after { content:none }
   }
-  @media(max-width:960px) {
+  @media(max-width:1120px) {
     #standalone span { display:none }
     #standalone { width:36px }
     header { gap:10px; padding-inline:max(12px,env(safe-area-inset-left)) max(12px,env(safe-area-inset-right)) }
   }
-  @media(max-width:800px) {
+  @media(max-width:960px) {
     .mark { width:27px }
-    #choose { display:flex; gap:14px; padding:5px 12px; text-align:left; font-size:13px; font-weight:550; line-height:1.4; background:#181b21; border:1px solid #393d47; border-radius:12px; margin-right:auto }
-    #choose small { display:block; font:11px/1.45 var(--mono); color:var(--gold) }
+    #choose { display:flex; gap:10px; padding:5px 10px; text-align:left; font-size:12px; font-weight:550; line-height:1.35; background:#181b21; border:1px solid #393d47; border-radius:12px; margin-right:auto }
+    #choose small { display:block; font:11px/1.4 var(--mono); color:var(--gold) }
     #choose[aria-expanded=true] svg { transform:rotate(180deg) }
-    nav { display:none; position:absolute; left:max(10px,env(safe-area-inset-left)); top:calc(100% + 6px); width:min(315px,calc(100% - 20px)); border-radius:14px; padding:6px; border:1px solid var(--line); background:var(--night); box-shadow:0 12px 32px #0006; max-height:calc(100dvh - 85px); overflow-y:auto }
+    nav { display:none; position:absolute; left:max(10px,env(safe-area-inset-left)); top:calc(100% + 6px); width:min(350px,calc(100% - 20px)); border-radius:14px; padding:6px; border:1px solid var(--line); background:var(--night); box-shadow:0 12px 32px #0006; max-height:calc(100dvh - 85px); overflow-y:auto }
     nav.open { display:block }
-    nav a { flex-direction:row; border-color:transparent; background:transparent; justify-content:flex-start; gap:14px; font-size:14px; border-radius:9px; height:47px }
+    nav a { flex-direction:row; border-color:transparent; background:transparent; justify-content:flex-start; gap:10px; font-size:13px; border-radius:9px; height:46px; padding:0 10px }
     nav a::before { content:attr(data-id); font:12px var(--mono); color:var(--muted) }
     nav a[aria-current]::before { color:var(--gold) }
     nav time { order:1; margin-left:auto }
@@ -120,11 +120,11 @@
     <svg width="16" height="16" viewBox="0 0 20 20" aria-hidden="true"><path d="m4 7 6 6 6-6"/></svg>
   </button>
   <nav id="timeline" aria-label="Choose a scene">
-    <a href="#01" data-id="01" data-file="01-gpt-5.6-sol-xhigh.html"><time>Jul 2026</time>5.6 Sol</a>
-    <a href="#02" data-id="02" data-file="02-gpt-6.0-astra.html"><time>Sep 2026</time>6.0 Astra</a>
-    <a href="#03" data-id="03" data-file="03-gpt-6.2-astra-v2.html"><time>Nov 2026</time>6.2 Astra</a>
-    <a href="#04" data-id="04" data-file="04-gpt-6.3-astra-xhigh.html"><time>Dec 2026</time>6.3 xhigh</a>
-    <a href="#05" data-id="05" data-file="05-gpt-6.3-astra-persistent.html"><time>Dec 2026</time>6.3 persistent</a>
+    <a href="#01" data-id="01" data-file="01-gpt-5.6-sol-xhigh.html"><time>Jul 2026</time>gpt-5.6-sol-xhigh</a>
+    <a href="#02" data-id="02" data-file="02-gpt-6.0-astra.html"><time>Sep 2026</time>gpt-6.0-astra</a>
+    <a href="#03" data-id="03" data-file="03-gpt-6.2-astra-v2.html"><time>Nov 2026</time>gpt-6.2-astra</a>
+    <a href="#04" data-id="04" data-file="04-gpt-6.3-astra-xhigh.html"><time>Dec 2026</time>gpt-6.3-astra-xhigh</a>
+    <a href="#05" data-id="05" data-file="05-gpt-6.3-astra-persistent.html"><time>Dec 2026</time>gpt-6.3-astra-persistent</a>
   </nav>
   <button class="tool" id="info" aria-haspopup="dialog">
     <svg width="17" height="17" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8"/><path d="M10 9v5m0-8v.2"/></svg>
@@ -199,7 +199,7 @@
     message.hidden = false;
     message.textContent = 'Loading scene ' + id + '…';
     const frame = document.createElement('iframe');
-    frame.title = 'Scene ' + id + ' · GPT-' + model;
+    frame.title = 'Scene ' + id + ' · ' + model;
     frame.allowFullscreen = true;
     frame.onload = () => {
       if (!frame.isConnected) return;
