@@ -11,8 +11,8 @@ One medieval coast, five interactive scenes. Each run started in a separate empt
 | Run | Model release | Model | Reasoning tier | Three.js |
 | --- | --- | --- | --- | --- |
 | [01](demos/01-gpt-5.6-sol-xhigh.html) | Jul 2026 | GPT-5.6 Sol | xhigh | r169 via jsDelivr |
-| [02](demos/02-gpt-6.0-astra.html) | Sep 2026 | GPT-6.0 Astra | Unspecified | r160 inline |
-| [03](demos/03-gpt-6.2-astra-v2.html) | Nov 2026 | GPT-6.2 Astra | Unspecified | r160 inline |
+| [02](demos/02-gpt-6.0-astra.html) | Sep 2026 | GPT-6.0 Astra | xhigh | r160 inline |
+| [03](demos/03-gpt-6.2-astra-v2.html) | Nov 2026 | GPT-6.2 Astra | xhigh | r160 inline |
 | [04](demos/04-gpt-6.3-astra-xhigh.html) | Dec 2026 | GPT-6.3 Astra | xhigh | r170 inline |
 | [05](demos/05-gpt-6.3-astra-persistent.html) | Dec 2026 | GPT-6.3 Astra | persistent | r178 inline |
 
