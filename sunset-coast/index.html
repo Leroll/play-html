@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0d12">
+<meta name="description" content="Five interactive sunsets built from one two-line Three.js prompt. Compare the original single-file scenes from GPT-5.6 Sol to GPT-6.3 Astra.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 52'%3E%3Cpath fill='none' stroke='%23ffbd85' stroke-width='4' stroke-linecap='round' d='M13 28a19 19 0 0 1 38 0M3 28h58M11 37h42M22 46h20'/%3E%3C/svg%3E">
+<title>Five Three.js sunsets · Leroll</title>
+<style>
+  :root {
+    color-scheme:dark;
+    --ink:#f3f4f7;
+    --muted:#acb5c3;
+    --line:#30333b;
+    --gold:#ffbd85;
+    --night:#0b0d12;
+    --mono:ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+    background:var(--night); color:var(--ink);
+  }
+  * { box-sizing:border-box }
+  body { margin:0; height:100vh; height:100dvh; display:grid; grid-template-rows:auto minmax(0,1fr); overflow:hidden }
+  a,button { font:inherit; color:inherit; text-decoration:none; cursor:pointer; -webkit-tap-highlight-color:transparent }
+  button { background:none; border:0; padding:0 }
+  :focus-visible { outline:2px solid var(--gold); outline-offset:3px }
+  svg { display:block; flex:none; fill:none; stroke:currentColor; stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round }
+  header,nav,.tool,nav a,#choose { display:flex; align-items:center }
+  header {
+    padding:calc(12px + env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) 12px max(20px,env(safe-area-inset-left));
+    gap:20px; z-index:1; position:relative; background:var(--night);
+    white-space:nowrap; border-bottom:1px solid var(--line);
+  }
+  .home { display:grid; place-items:center; min-height:40px; min-width:34px; border-radius:8px }
+  .home:hover { background:#252027 }
+  .mark { width:33px; color:var(--gold); stroke-width:3.6 }
+  nav { gap:7px; margin-right:auto }
+  nav a {
+    padding:0 clamp(10px,1vw,18px); height:38px; gap:7px; border:1px solid var(--line);
+    border-radius:24px; font-size:13px; font-weight:550; background:#12151b;
+  }
+  time { font:11px var(--mono); color:var(--muted) }
+  nav time::after { content:" ·"; margin-left:3px }
+  nav a:hover, #choose:hover { background:#20242c; border-color:#545b66 }
+  nav a[aria-current] { background:#35261e; color:#ffcfaa; border-color:#a76b44 }
+  nav a[aria-current] time { color:var(--gold) }
+  .tool { color:#c9cfd8; gap:7px; font-size:13px; min-height:38px; justify-content:center }
+  .tool:hover { color:var(--gold) }
+  #choose { display:none }
+  main { position:relative; min-height:0; min-width:0 }
+  iframe { display:block; width:100%; height:100%; border:0; opacity:0; transition:opacity .18s ease }
+  iframe.ready { opacity:1 }
+  #status { position:absolute; inset:0; display:grid; place-content:center; justify-items:center; gap:16px; padding:24px; text-align:center; font:13px/1.6 var(--mono); color:var(--muted); background:var(--night) }
+  #status[hidden] { display:none }
+  #status button { color:var(--gold); border-bottom:1px solid currentColor }
+  dialog { background:#13161d; border:1px solid #353a45; color:inherit; width:min(540px,calc(100% - 30px)); max-height:85dvh; padding:0; border-radius:16px; overscroll-behavior:contain }
+  dialog::backdrop { background:rgb(5 7 11 / .72) }
+  .sheet { padding:26px 28px 24px }
+  .sheet form { float:right; margin:-8px -10px 0 0 }
+  .sheet button { width:40px; height:40px; border-radius:50% }
+  .sheet small { font:12px var(--mono); color:var(--gold) }
+  h1 { font-size:26px; letter-spacing:-.6px; line-height:1.2; margin:12px 0 }
+  h2 { margin:20px 0 6px; font-size:14px; font-weight:600 }
+  p { margin:0; color:#c5cbd6; line-height:1.55 }
+  .note { padding-top:16px; margin-top:18px; border-top:1px solid var(--line); font-size:13px }
+  .tip { color:var(--muted); margin-top:12px; font-size:13px }
+  @media(max-width:1180px) {
+    header { padding-block:calc(9px + env(safe-area-inset-top)) 9px; gap:14px }
+    nav { flex:1; gap:6px }
+    nav a { flex:1; padding:0 9px; height:48px; border-radius:12px; line-height:1.25; flex-direction:column; justify-content:center; gap:3px }
+    nav time::after { content:none }
+  }
+  @media(max-width:960px) {
+    #standalone span { display:none }
+    #standalone { width:36px }
+    header { gap:10px; padding-inline:max(12px,env(safe-area-inset-left)) max(12px,env(safe-area-inset-right)) }
+  }
+  @media(max-width:800px) {
+    .mark { width:27px }
+    #choose { display:flex; gap:14px; padding:5px 12px; text-align:left; font-size:13px; font-weight:550; line-height:1.4; background:#181b21; border:1px solid #393d47; border-radius:12px; margin-right:auto }
+    #choose small { display:block; font:11px/1.45 var(--mono); color:var(--gold) }
+    #choose[aria-expanded=true] svg { transform:rotate(180deg) }
+    nav { display:none; position:absolute; left:max(10px,env(safe-area-inset-left)); top:calc(100% + 6px); width:min(315px,calc(100% - 20px)); border-radius:14px; padding:6px; border:1px solid var(--line); background:var(--night); box-shadow:0 12px 32px #0006; max-height:calc(100dvh - 85px); overflow-y:auto }
+    nav.open { display:block }
+    nav a { flex-direction:row; border-color:transparent; background:transparent; justify-content:flex-start; gap:14px; font-size:14px; border-radius:9px; height:47px }
+    nav a::before { content:attr(data-id); font:12px var(--mono); color:var(--muted) }
+    nav a[aria-current]::before { color:var(--gold) }
+    nav time { order:1; margin-left:auto }
+    .sheet { padding:22px 20px }
+    .tool { min-height:42px }
+  }
+  @media(max-width:370px) {
+    .mark { width:22px }
+    .home { min-width:24px }
+    #info svg { display:none }
+    header { gap:7px }
+    #choose { gap:7px }
+    .tool { font-size:12px }
+  }
+  @media(prefers-reduced-motion:reduce) { iframe { transition:none } }
+</style>
+</head>
+<body>
+<header>
+  <a class="home" href="../" aria-label="Back to play-html" title="Back to play-html">
+    <svg class="mark" viewBox="0 0 64 52" aria-hidden="true"><path d="M13 28a19 19 0 0 1 38 0M3 28h58M11 37h42M22 46h20"/></svg>
+  </a>
+  <button id="choose" aria-expanded="false" aria-controls="timeline">
+    <span><small></small><span></span></span>
+    <svg width="16" height="16" viewBox="0 0 20 20" aria-hidden="true"><path d="m4 7 6 6 6-6"/></svg>
+  </button>
+  <nav id="timeline" aria-label="Choose a scene">
+    <a href="#01" data-id="01" data-file="01-gpt-5.6-sol-xhigh.html"><time>Jul 2026</time>5.6 Sol</a>
+    <a href="#02" data-id="02" data-file="02-gpt-6.0-astra.html"><time>Sep 2026</time>6.0 Astra</a>
+    <a href="#03" data-id="03" data-file="03-gpt-6.2-astra-v2.html"><time>Nov 2026</time>6.2 Astra</a>
+    <a href="#04" data-id="04" data-file="04-gpt-6.3-astra-xhigh.html"><time>Dec 2026</time>6.3 xhigh</a>
+    <a href="#05" data-id="05" data-file="05-gpt-6.3-astra-persistent.html"><time>Dec 2026</time>6.3 persistent</a>
+  </nav>
+  <button class="tool" id="info" aria-haspopup="dialog">
+    <svg width="17" height="17" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8"/><path d="M10 9v5m0-8v.2"/></svg>
+    Info / Prompt
+  </button>
+  <a class="tool" id="standalone" target="_blank" rel="noopener" title="Open standalone" aria-label="Open standalone">
+    <span>Open standalone</span>
+    <svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><path d="M11 3h6v6m0-6-9 9M7 4H3v13h13v-4"/></svg>
+  </a>
+</header>
+<main>
+  <div id="status" role="status">Loading scene…</div>
+</main>
+<dialog aria-labelledby="title">
+  <div class="sheet">
+    <form method="dialog"><button class="tool" aria-label="Close" autofocus>
+      <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="m4 4 12 12M16 4 4 16"/></svg>
+    </button></form>
+    <small>Jul → Dec 2026 · @leroll_argmax</small>
+    <h1 id="title">Five Three.js sunsets</h1>
+    <p>Each run started in its own empty directory and produced a single HTML file. Drag to look around. Scroll or pinch to zoom.</p>
+    <h2>Base prompt · translated from Chinese</h2>
+    <p>Use Three.js to create a medieval seaside scene at sunset and deliver it as a single HTML file.<br>Do not refer to anything similar you’ve made before.</p>
+    <h2>Run 05 only · extra instruction</h2>
+    <p>Choose the art direction, composition, techniques and criteria for completion yourself. Keep refining the work until you have the best version you think you can make. View it in a browser. Take screenshots, review, revise and render again over several rounds. Compare alternatives and keep the best one. Go beyond the first working version. Use your own aesthetic judgment to decide when further refinements are unlikely to make a meaningful difference, then do a final review.</p>
+    <p class="note">Runs 04 and 05 both used GPT-6.3 Astra. Run 05 changed the reasoning tier from xhigh to persistent and added the screenshot review. This comparison can’t isolate either effect.</p>
+    <p class="tip">Run 01 needs jsDelivr. Runs 02–05 work offline. Open standalone to see the original interface.</p>
+  </div>
+</dialog>
+<script>
+  const choose = document.querySelector('#choose');
+  const nav = document.querySelector('nav');
+  const links = [...nav.querySelectorAll('a')];
+  const standalone = document.querySelector('#standalone');
+  const dialog = document.querySelector('dialog');
+  const stage = document.querySelector('main');
+  const message = document.querySelector('#status');
+
+  function menu(open) {
+    nav.classList.toggle('open', open);
+    choose.setAttribute('aria-expanded', open);
+  }
+  choose.onclick = () => menu(!nav.classList.contains('open'));
+  nav.onclick = () => menu(false);
+  document.addEventListener('pointerdown', event => {
+    if (!nav.contains(event.target) && !choose.contains(event.target)) menu(false);
+  });
+  window.addEventListener('blur', () => menu(false));
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && nav.classList.contains('open')) {
+      menu(false);
+      choose.focus();
+    }
+  });
+  document.querySelector('#info').onclick = () => {
+    menu(false);
+    dialog.showModal();
+  };
+  dialog.onclick = event => { if (event.target === dialog) dialog.close() };
+
+  function select() {
+    const link = links.find(a => a.hash === location.hash) || links[4];
+    const { id, file } = link.dataset;
+    const model = link.lastChild.textContent;
+    links.forEach(a => a.removeAttribute('aria-current'));
+    link.setAttribute('aria-current','page');
+    choose.querySelector('small').textContent = id + ' · ' + link.querySelector('time').textContent;
+    choose.querySelector('span span').textContent = model;
+    choose.setAttribute('aria-label', 'Choose scene, currently ' + id + ' · ' + model);
+    document.title = model + ' · Five Three.js sunsets';
+    standalone.href = 'demos/' + file;
+    message.hidden = false;
+    message.textContent = 'Loading scene ' + id + '…';
+    const frame = document.createElement('iframe');
+    frame.title = 'Scene ' + id + ' · GPT-' + model;
+    frame.allowFullscreen = true;
+    frame.onload = () => {
+      if (!frame.isConnected) return;
+      const doc = frame.contentDocument;
+      // Hide original text overlays only inside the switcher. Keep the demos byte-for-byte intact.
+      if (doc) {
+        const css = doc.createElement('style');
+        css.textContent = '#hud, #show-ui, .ui, header, footer, #loading {display:none!important}';
+        doc.head.append(css);
+        const canvas = doc.querySelector('canvas');
+        const failed = doc.querySelector('#fallback:not([hidden]), #notice:not([hidden]):not(:empty)');
+        if (!canvas || failed || doc.querySelector('#msg')?.offsetHeight || (id === '02' && !doc.querySelector('#loading')?.style.opacity && doc.querySelector('#loading'))) {
+          message.textContent = id === '01' ? 'Check your connection to jsDelivr and WebGL support.' : 'This scene needs a browser with WebGL 2 enabled.';
+          const retry = document.createElement('button');
+          retry.textContent = 'Try again';
+          retry.onclick = select;
+          message.append(retry);
+          return;
+        }
+        canvas.setAttribute('aria-label', frame.title + '. Drag to look around. Scroll or pinch to zoom.');
+      }
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        if (!frame.isConnected) return;
+        frame.classList.add('ready');
+        message.hidden = true;
+      }));
+    };
+    frame.src = standalone.href;
+    stage.querySelector('iframe')?.remove();
+    stage.prepend(frame);
+  }
+  window.addEventListener('hashchange', select);
+  select();
+</script>
+</body>
+</html>
