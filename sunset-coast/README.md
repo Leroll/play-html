@@ -2,6 +2,10 @@
 
 One medieval coast, five interactive scenes. Each run started in a separate empty directory and produced one HTML file. Drag to look around, then scroll or pinch to zoom. Try narrowing the window in run 05 and watch the castle, knight and ship change position.
 
+[![Five Three.js sunsets timeline — click to play in browser](timeline.jpg)](https://leroll.github.io/play-html/sunset-coast/)
+
+*▲ Click the image to play all 5 scenes live in your browser ([open switcher](https://leroll.github.io/play-html/sunset-coast/)).*
+
 ## The five runs
 
 | Run | Model release | Model | Reasoning tier | Three.js |
