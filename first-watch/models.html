@@ -1,0 +1,1106 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <title>The First Watch · Live 3D Meshes</title>
+    <meta name="theme-color" content="#172f38" />
+    <meta
+      name="description"
+      content="Procedural 3D coastal strait built in Blender and Cycles (8.45M polygons, 1,623 objects, 0 image textures). Compare clay vs. render, look around in 360°, or orbit live WebGL 2 meshes."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="The First Watch · 24 Views, Clay Slider, 360° &amp; 3D Meshes" />
+    <meta
+      property="og:description"
+      content="Procedural 3D coastal strait built in Blender and Cycles (8.45M polygons, 0 image textures). Drag the clay-vs-render slider, explore 360° panoramas, or orbit live 3D meshes."
+    />
+    <meta property="og:url" content="https://leroll.github.io/play-html/first-watch/" />
+    <meta property="og:image" content="https://leroll.github.io/play-html/first-watch/preview.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:site" content="@leroll_argmax" />
+    <meta name="twitter:title" content="The First Watch · 24 Views, Clay Slider, 360° &amp; 3D Meshes" />
+    <meta
+      name="twitter:description"
+      content="Procedural 3D coastal strait built in Blender and Cycles (8.45M polygons, 0 image textures). Drag clay vs. render, explore 360° panoramas, or orbit live 3D meshes."
+    />
+    <meta name="twitter:image" content="https://leroll.github.io/play-html/first-watch/preview.jpg" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 52'%3E%3Cpath fill='none' stroke='%23ffbd85' stroke-width='4' stroke-linecap='round' d='M13 28a19 19 0 0 1 38 0M3 28h58M11 37h42M22 46h20'/%3E%3C/svg%3E" />
+    <style>
+      :root {
+        color-scheme: dark;
+        --cream: #f8f4e5;
+        --dim: #c2d1d6;
+        --line: #d4e3eb42;
+        --foil: #f3c282;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: #091924;
+        color: var(--cream);
+        font:
+          14px/1.55 -apple-system,
+          BlinkMacSystemFont,
+          "Segoe UI",
+          sans-serif;
+        -webkit-font-smoothing: antialiased;
+      }
+      main {
+        height: 100vh;
+        height: 100dvh;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+      }
+      a,
+      button {
+        color: inherit;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        text-decoration: none;
+      }
+      button {
+        font: inherit;
+        background: none;
+        border: 0;
+        padding: 0;
+      }
+      :focus-visible {
+        outline: 2px solid var(--foil);
+        outline-offset: 3px;
+      }
+      a:hover,
+      button:hover {
+        color: var(--foil);
+      }
+      header,
+      footer,
+      nav,
+      .row,
+      .modes,
+      .tools,
+      .spin,
+      .scale {
+        display: flex;
+        align-items: center;
+      }
+      header,
+      footer {
+        flex: none;
+        justify-content: space-between;
+        gap: 20px;
+        padding: 18px 3.5%;
+        background: #0e232f;
+        z-index: 2;
+        position: relative;
+      }
+      header {
+        border-bottom: 1px solid var(--line);
+      }
+      .sigil {
+        width: 34px;
+        height: 34px;
+        color: var(--foil);
+        margin-right: 11px;
+      }
+      .brand {
+        font:
+          700 21px/1.15 "Songti SC",
+          STSong,
+          serif;
+        letter-spacing: 0.06em;
+      }
+      .return {
+        gap: 10px;
+        color: var(--dim);
+        white-space: nowrap;
+      }
+      .return svg {
+        width: 19px;
+        height: 14px;
+        stroke: currentColor;
+        stroke-width: 1.52;
+        fill: none;
+      }
+      nav {
+        position: absolute;
+        left: 50%;
+        transform: translateX(-50%);
+        gap: clamp(27px, 3.7vw, 58px);
+      }
+      nav button {
+        font-size: 15px;
+        letter-spacing: 0.08em;
+        white-space: nowrap;
+        padding: 6px 0;
+        border-bottom: 2px solid transparent;
+      }
+      nav button[aria-pressed="true"] {
+        border-color: var(--foil);
+        color: var(--foil);
+        font-weight: 600;
+      }
+      #theatre {
+        position: relative;
+        flex: 1;
+        min-height: 0;
+        isolation: isolate;
+        background: radial-gradient(ellipse farthest-corner at 51% 49%, #335870, #122839 68%, #0b1826);
+      }
+      #view {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        display: block;
+        cursor: grab;
+        touch-action: none;
+        outline: none;
+      }
+      #view:active {
+        cursor: grabbing;
+      }
+      .info {
+        position: absolute;
+        left: 3.5%;
+        bottom: 4.2%;
+        max-width: min(20vw, 288px);
+        pointer-events: none;
+        text-shadow: 0 1px 12px #1025319e;
+      }
+      #no,
+      .credit {
+        font:
+          500 11px/1.4 ui-monospace,
+          "SF Mono",
+          monospace;
+        letter-spacing: 0.13em;
+      }
+      #no {
+        color: var(--foil);
+      }
+      h1 {
+        font:
+          650 clamp(24px, 2.8vw, 44px)/1.25 "Songti SC",
+          STSong,
+          "Noto Serif CJK SC",
+          serif;
+        letter-spacing: 0.09em;
+        margin: 9px 0;
+      }
+      #amount {
+        color: var(--dim);
+        font-size: 13px;
+        letter-spacing: 0.04em;
+        font-variant-numeric: tabular-nums;
+      }
+      .credit {
+        font-size: 10px;
+        color: var(--dim);
+        opacity: 0.77;
+        position: absolute;
+        right: 3.5%;
+        bottom: 4.2%;
+        pointer-events: none;
+      }
+      .tools,
+      .modes,
+      .scale {
+        gap: 12px;
+        flex-wrap: nowrap;
+        white-space: nowrap;
+      }
+      .tools {
+        gap: 24px;
+      }
+      .scale button {
+        font-size: 20px;
+        color: var(--dim);
+        height: 33px;
+        width: 33px;
+        border: 1px solid var(--line);
+        border-radius: 50%;
+      }
+      #home {
+        color: var(--dim);
+        gap: 6px;
+      }
+      #home svg {
+        width: 17px;
+        height: 17px;
+        stroke-width: 1.65;
+        stroke: currentColor;
+        fill: none;
+      }
+      #home:hover,
+      .scale button:hover {
+        color: var(--foil);
+        border-color: var(--foil);
+      }
+      .modes {
+        padding: 3px;
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        gap: 3px;
+      }
+      .modes button {
+        padding: 5px 15px;
+        border-radius: 4px;
+      }
+      .modes button[aria-pressed="true"] {
+        background: #faf4e4;
+        color: #132733;
+        font-weight: 600;
+      }
+      footer {
+        border-top: 1px solid var(--line);
+        padding: 15px 3.5%;
+      }
+      .hint {
+        color: var(--dim);
+        font-size: 13px;
+        line-height: 1.7;
+        text-align: center;
+        white-space: nowrap;
+      }
+      .mobile {
+        display: none;
+      }
+      #busy {
+        position: absolute;
+        inset: 0;
+        display: grid;
+        place-items: center;
+        background: radial-gradient(#183444, #0b1a25);
+        font-size: 15px;
+        letter-spacing: 0.05em;
+        text-align: center;
+        padding: 28px;
+        z-index: 4;
+      }
+      #busy[hidden] {
+        display: none;
+      }
+      #busy a {
+        color: var(--foil);
+        text-decoration: underline;
+      }
+      @media (max-width: 900px) {
+        .brand {
+          font-size: 18px;
+        }
+        .sigil {
+          height: 29px;
+          width: 29px;
+          margin-right: 8px;
+        }
+        nav {
+          gap: 26px;
+        }
+        .hint {
+          font-size: 12px;
+        }
+        .modes button {
+          padding: 4px 10px;
+        }
+        header,
+        footer {
+          padding: 14px 3%;
+          gap: 12px;
+        }
+        .tools {
+          gap: 13px;
+        }
+        .scale {
+          gap: 7px;
+        }
+        .desktop {
+          display: none;
+        }
+        .mobile {
+          display: inline;
+        }
+      }
+      @media (max-width: 750px) {
+        header {
+          flex-wrap: wrap;
+          padding: 13px 5% 0;
+          gap: 9px;
+        }
+        nav {
+          order: 3;
+          width: 100%;
+          justify-content: space-between;
+          gap: 5px;
+          position: static;
+          transform: none;
+        }
+        .return {
+          font-size: 13px;
+          gap: 6px;
+        }
+        nav button {
+          padding: 5px 0 8px;
+          font-size: 14px;
+        }
+        footer {
+          flex-wrap: wrap;
+          padding: 11px 5% 13px;
+          gap: 10px;
+        }
+        .hint {
+          order: 3;
+          width: 100%;
+          white-space: normal;
+        }
+        #amount {
+          font-size: 12px;
+        }
+        .info {
+          bottom: 17px;
+          max-width: 80%;
+          left: 5%;
+        }
+        .credit {
+          right: 5%;
+          bottom: 20px;
+          font-size: 9px;
+        }
+        h1 {
+          font-size: 23px;
+          margin: 4px 0;
+        }
+        .scale button {
+          height: 32px;
+          width: 32px;
+        }
+        .tools {
+          gap: 11px;
+        }
+        #no {
+          font-size: 10px;
+        }
+        .modes button {
+          padding: 5px 11px;
+          font-size: 13px;
+        }
+      }
+      @media (max-height: 530px) {
+        header,
+        footer {
+          padding: 6px 3%;
+        }
+        nav {
+          gap: 21px;
+        }
+        nav button {
+          font-size: 13px;
+        }
+        .brand {
+          font-size: 17px;
+        }
+        .return {
+          font-size: 12px;
+        }
+        .hint {
+          font-size: 11px;
+        }
+        .info {
+          bottom: 13px;
+        }
+        h1 {
+          font-size: 21px;
+        }
+        .credit {
+          display: none;
+        }
+      }
+      @media (max-width: 370px) {
+        .tools {
+          gap: 8px;
+        }
+        .modes button {
+          padding-inline: 7px;
+        }
+        .credit {
+          display: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <a class="brand" href="index.html">
+          <svg class="sigil" viewBox="-50 -50 100 100" aria-hidden="true">
+            <circle r="32" stroke="currentColor" stroke-width="1.8" fill="none" />
+            <path
+              fill="currentColor"
+              d="M0-49 5-11 24-24 11-5 47 0 11 5 24 24 5 11 0 49 -5 11 -24 24 -11 5 -47 0 -11-5 -24-24 -5-11Z"
+            /></svg
+          >The First Watch
+        </a>
+        <nav aria-label="Select 3D mesh">
+          <button data-key="aren">Colossus</button><button data-key="courier">Courier</button>
+          <button data-key="sloop">Sloop</button><button data-key="harbor">Harbor</button>
+        </nav>
+        <a class="return" id="back" href="index.html"
+          ><svg viewBox="0 0 20 14" aria-hidden="true"><path d="M19 7H2M9 1 2 7l7 6" /></svg>24 Views</a
+        >
+      </header>
+      <section id="theatre" aria-label="3D mesh inspector">
+        <canvas
+          id="view"
+          tabindex="0"
+          aria-label="Drag to orbit, scroll to zoom. Arrow keys orbit, plus and minus zoom, Space resets."
+        ></canvas>
+        <div class="info">
+          <div id="no">01 / 04</div>
+          <h1 id="title">The Colossus</h1>
+          <div id="amount"></div>
+        </div>
+        <div class="credit">WEBGL 2 · LIVE MESH</div>
+        <div id="busy" role="status"><div>Loading mesh…</div></div>
+      </section>
+      <footer>
+        <div class="modes" aria-label="Preview shading">
+          <button data-clay="0" aria-pressed="true">Base Color</button>
+          <button data-clay="1" aria-pressed="false">Clay</button>
+        </div>
+        <div class="hint">
+          <span class="desktop">Drag to orbit · Scroll to zoom · Shift+Drag to pan</span
+          ><span class="mobile">Drag to orbit · Pinch to zoom &amp; pan</span><br />Extracted from Blender Frame 1
+          with real-time WebGL 2 lighting.
+        </div>
+        <div class="tools">
+          <div class="scale">
+            <button id="less" aria-label="Zoom out">−</button><button id="more" aria-label="Zoom in">+</button>
+          </div>
+          <button id="home">
+            <svg viewBox="0 0 20 20"><path d="M4 7a7 7 0 1 1 .1 6M4 2v5h5" /></svg>Reset
+          </button>
+        </div>
+      </footer>
+    </main>
+    <script>
+      "use strict";
+      const $ = (id) => document.getElementById(id);
+      const items = [...document.querySelectorAll("[data-key]")];
+      const finishes = [...document.querySelectorAll("[data-clay]")];
+      const canvas = $("view"),
+        busy = $("busy");
+      const axes = (yaw, elev) => {
+        const a = Math.sin(yaw),
+          b = Math.cos(yaw),
+          c = Math.cos(elev),
+          d = Math.sin(elev);
+        return new Float32Array([b, a, 0, -d * a, d * b, c, c * a, -c * b, d]);
+      };
+      const initial = { aren: [3.1, 7.3], courier: [31, 7], sloop: [141, 13], harbor: [-8, 19] };
+      const pi = Math.PI;
+      const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+      let gl,
+        renderer,
+        model,
+        current,
+        revision = 0,
+        clay = 0,
+        az = 0,
+        el = 0,
+        zoom = 1,
+        offset = [0, 0],
+        scale = [1, 1];
+      let pending = false,
+        moving = false,
+        settle;
+      function fail(err) {
+        console.error(err);
+        busy.hidden = false;
+        busy.innerHTML =
+          "<div>Unable to load the 3D mesh in this browser.<br><a href='index.html'>Open the 24 rendered views</a></div>";
+      }
+      function program(vs, fs) {
+        function build(type, source) {
+          const sh = gl.createShader(type);
+          gl.shaderSource(sh, "#version 300 es\nprecision highp float;\n" + source);
+          gl.compileShader(sh);
+          if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(sh));
+          return sh;
+        }
+        const p = gl.createProgram();
+        gl.attachShader(p, build(gl.VERTEX_SHADER, vs));
+        gl.attachShader(p, build(gl.FRAGMENT_SHADER, fs));
+        gl.linkProgram(p);
+        if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(p));
+        const names = new Map();
+        for (let i = 0; i < gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i++) {
+          const { name, type } = gl.getActiveUniform(p, i);
+          names.set(name, [gl.getUniformLocation(p, name), type]);
+        }
+        return (values) => {
+          gl.useProgram(p);
+          for (const [name, [slot, type]] of names) {
+            const x = values[name];
+            if (type === gl.FLOAT) gl.uniform1f(slot, x);
+            else if (type === gl.FLOAT_VEC2) gl.uniform2fv(slot, x);
+            else if (type === gl.FLOAT_MAT3) gl.uniformMatrix3fv(slot, false, x);
+            else gl.uniform1i(slot, x);
+          }
+        };
+      }
+      function texture(w, h, depth, shadow = false) {
+        const t = gl.createTexture(),
+          unit = gl.TEXTURE_2D;
+        gl.bindTexture(unit, t);
+        const f = depth && !shadow ? gl.NEAREST : gl.LINEAR;
+        gl.texParameteri(unit, gl.TEXTURE_MAG_FILTER, f);
+        gl.texParameteri(unit, gl.TEXTURE_MIN_FILTER, f);
+        gl.texParameteri(unit, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+        gl.texParameteri(unit, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+        if (shadow) {
+          gl.texParameteri(unit, gl.TEXTURE_COMPARE_MODE, gl.COMPARE_REF_TO_TEXTURE);
+          gl.texParameteri(unit, gl.TEXTURE_COMPARE_FUNC, gl.LEQUAL);
+        }
+        gl.texStorage2D(unit, 1, depth ? gl.DEPTH_COMPONENT24 : gl.RGBA8, w, h);
+        return t;
+      }
+      function target(w, h, shadow = false) {
+        const fb = gl.createFramebuffer(),
+          depth = texture(w, h, true, shadow);
+        gl.bindFramebuffer(gl.FRAMEBUFFER, fb);
+        const colors = shadow ? [] : [texture(w, h, false), texture(w, h, false)];
+        const attach = (attachment, tex) =>
+          gl.framebufferTexture2D(gl.FRAMEBUFFER, attachment, gl.TEXTURE_2D, tex, 0);
+        attach(gl.DEPTH_ATTACHMENT, depth);
+        colors.forEach((t, i) => attach(gl.COLOR_ATTACHMENT0 + i, t));
+        gl.drawBuffers(shadow ? [gl.NONE] : [gl.COLOR_ATTACHMENT0, gl.COLOR_ATTACHMENT1]);
+        if (shadow) gl.readBuffer(gl.NONE);
+        if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE)
+          throw Error("Framebuffer unavailable");
+        gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+        return {
+          w,
+          h,
+          fb,
+          depth,
+          colors,
+          destroy() {
+            for (const t of [...colors, depth]) gl.deleteTexture(t);
+            gl.deleteFramebuffer(fb);
+          },
+        };
+      }
+      const shadowGL = `
+uniform highp sampler2DShadow shade;
+uniform mat3 sun;
+uniform float span;
+float visibility(vec3 p,vec3 n,float dotLight) {
+  vec3 q=(p+n*span*(0.00062+0.00088*(1.-dotLight)))*sun;
+  vec3 loc=vec3(q.xy,-.333*q.z)*(.5/span)+.5;
+  if(min(loc.x,loc.y)<0.||max(loc.x,loc.y)>1.||loc.z>1.)return 1.;
+  float v=0.;
+  float t=fract(dot(gl_FragCoord.xy,vec2(.3973,.7471)))*6.283185;
+  vec2 pattern=vec2(cos(t),sin(t));
+  for(int j=0;j<19;j++){
+    float r=sqrt(float(j))*.000887;
+    v+=texture(shade,vec3(loc.xy+pattern*r,loc.z-.000114));
+    pattern=mat2(-.737,.675,-.675,-.737)*pattern;
+  }
+  return v/19.;
+}`;
+      function createRenderer() {
+        const lightPass = program(
+          `
+  layout(location=0) in vec3 p;
+  uniform mat3 sun;
+  uniform float span;
+  void main(){gl_Position=vec4((p*sun)*vec3(1.,1.,-.333)/span,1.);}`,
+          `void main(){}`,
+        );
+        const objectPass = program(
+          `
+  layout(location=0) in vec3 p;
+  layout(location=1) in vec3 n;
+  layout(location=2) in vec3 color;
+  layout(location=3) in vec2 surface;
+  uniform mat3 eye;
+  uniform vec2 fit,pan;
+  out vec3 P,N,tint;
+  out vec2 mr;
+  void main(){
+    vec3 q=p*eye;
+    gl_Position=vec4(q.xy*fit+pan,-q.z*.5,1.);
+    P=p; N=n; tint=color; mr=surface;
+  }`,
+          shadowGL +
+            `
+  in vec3 P,N,tint;
+  in vec2 mr;
+  uniform mat3 eye;
+  uniform int plaster;
+  uniform float cutoff;
+  layout(location=0) out vec4 color;
+  layout(location=1) out vec4 normal;
+  vec3 tone(vec3 v){
+    return clamp((v*(2.51*v+.03))/(v*(2.43*v+.59)+.14),0.,1.);
+  }
+  void main(){
+    if(P.z<cutoff)discard;
+    vec3 V=eye[2],L=sun[2],n=normalize(N);
+    if(dot(V,n)<0.)n=-n;
+    vec3 base=plaster==1?vec3(.646,.637,.612):pow(tint,vec3(2.2));
+    float metal=plaster==1?0.:mr.x;
+    float rough=plaster==1?.79:mr.y;
+    float diffuse=max(dot(n,L),0.);
+    float lit=visibility(P,n,diffuse);
+    float high=clamp(n.z*.5+.5,0.,1.);
+    float edge=pow(1.-clamp(dot(n,V),0.,1.),3.);
+    vec3 sky=mix(vec3(.211,.13,.112),vec3(.271,.443,.737),high);
+    vec3 key=plaster==1?vec3(1.335,1.274,1.183):vec3(1.73,1.186,.764);
+    vec3 bounce=vec3(.213,.239,.326)*max(0.,dot(n,normalize(V+eye[0]*1.1+eye[1]*.52)));
+    float rim=pow(max(0.,dot(n,normalize(.8*eye[0]+.48*eye[1]-.741*V))),2.);
+    vec3 result=base*(sky+bounce+key*diffuse*lit)*(1.-metal*.64);
+    vec3 reflectance=mix(vec3(.054),base,metal);
+    vec3 H=normalize(L+V);
+    float power=mix(190.,11.,rough*rough);
+    float flash=pow(max(0.,dot(n,H)),power);
+    vec3 reflected=reflect(-V,n);
+    float skybox=clamp(.45+.67*reflected.z,0.,1.);
+    float band=smoothstep(.06,.09,reflected.z)*(1.-smoothstep(.13,.26,reflected.z));
+    result+=reflectance*key*lit*flash*mix(3.741,.32,rough);
+    result+=reflectance*metal*(mix(vec3(.092,.135,.197),vec3(.561,.779,1.23),skybox)+band*vec3(1.085,.614,.291));
+    result+=rim*vec3(.972,.614,.315)*(.478+.891*edge);
+    result+=edge*mix(vec3(.072,.116,.185),vec3(.276,.287,.316),metal);
+    vec3 rgb=pow(tone(result*.764),vec3(1./2.2));
+    color=vec4(mix(vec3(dot(rgb,vec3(.213,.715,.072))),rgb,1.09),1.);
+    normal=vec4((n*eye)*.5+.5,1.);
+  }`,
+        );
+        const finishPass = program(
+          `
+  out vec2 uv;
+  void main(){
+    vec2 p=vec2(gl_VertexID==1?2.:0.,gl_VertexID==2?2.:0.);
+    uv=p;gl_Position=vec4(p*2.-1.,0.,1.);
+  }`,
+          shadowGL +
+            `
+  in vec2 uv;
+  out vec4 final;
+  uniform mat3 eye;
+  uniform vec2 fit,pan;
+  uniform highp sampler2D colors,normals,depths;
+  uniform float floorZ;
+  uniform int landscape,quick;
+  float noise(vec2 p){
+    return fract(52.982*.5*fract(dot(p,vec2(.06711,.005838))));
+  }
+  vec3 background(){
+    vec2 st=uv*2.-1.,c=st*vec2(.812,.936);
+    float halo=clamp(1.06-length(c),0.,1.);
+    vec3 blue=mix(vec3(.059,.138,.186),vec3(.126,.223,.311),smoothstep(-.8,.759,st.y));
+    blue+=vec3(.151,.175,.146)*halo;
+    blue+=vec3(.044,.049,.052)*exp(-5.*length(st-vec2(-.354,.366)));
+    float cosZ=eye[2].z;
+    if(cosZ>0.025){
+      vec3 q=eye*vec3((st-pan)/fit,0.);
+      vec3 p=q-eye[2]*((q.z-floorZ)/cosZ);
+      float w=length(p.xy);
+      float m=smoothstep(.025,.128,cosZ)*(1.-smoothstep(.395,1.37,w));
+      vec3 col=blue+vec3(.123,.121,.109);
+      float shadow=visibility(p,vec3(0.,0.,1.),cosZ);
+      if(landscape==1){
+        float waves=sin(72.*p.y+sin(28.*p.x+54.*p.y)*.81)+sin(166.*p.y-12.*p.x);
+        col=mix(blue,vec3(.108,.421,.468)+waves*.007,mix(.46,1.,halo));
+      }
+      float contact=.011/(.011+dot(p.xy,p.xy));
+      blue=mix(blue,col*mix(.616,1.,shadow)*(1.-contact*.22),m);
+    }
+    return blue+vec3((noise(gl_FragCoord.xy)-.5)*.0067);
+  }
+  void main(){
+    float depth=texture(depths,uv).r;
+    if(depth>=.9999){
+      final=vec4(background(),1.);return;
+    }
+    vec3 n=texture(normals,uv).rgb*2.-1.;
+    vec3 c=texture(colors,uv).rgb;
+    float angle=6.283185*noise(gl_FragCoord.xy);
+    vec2 dir=vec2(cos(angle),sin(angle));
+    float sum=0.;
+    int taps=quick==1?9:29;
+    float amplitude=landscape==1?.084:.191;
+    float ao=0.;
+    for(int i=0;i<29;i++){
+      if(i>=taps)break;
+      float s=(float(i)+.57)/float(taps);
+      vec2 d=dir*amplitude*(.008+.992*s*s);
+      dir=mat2(-.73736,.67549,-.67549,-.73736)*dir;
+      vec2 spot=uv+d*fit*.5;
+      float z=texture(depths,spot).r;
+      vec3 delta=vec3(d,4.*(depth-z));
+      float dist=length(delta);
+      float weight=1.-smoothstep(.013,amplitude,dist);
+      float f=max(0.,dot(delta,n)/dist-.069);
+      ao+=weight*f;
+      sum+=1.;
+    }
+    float cavity=exp(-4.116*ao/sum);
+    final=vec4(c*mix(vec3(.381,.381,.423),vec3(1.),cavity),1.);
+  }`,
+        );
+        const light = target(2048, 2048, true);
+        let work, mesh, vao, vbo, ibo, count, sun, span;
+        const bind = (i, t) => {
+          gl.activeTexture(gl.TEXTURE0 + i);
+          gl.bindTexture(gl.TEXTURE_2D, t);
+        };
+        function drawGeometry() {
+          gl.bindVertexArray(vao);
+          gl.drawElements(gl.TRIANGLES, count, gl.UNSIGNED_INT, 0);
+          gl.bindVertexArray(null);
+        }
+        function upload(meta, vertices, indices) {
+          if (vao) {
+            gl.deleteVertexArray(vao);
+            gl.deleteBuffer(vbo);
+            gl.deleteBuffer(ibo);
+          }
+          vao = gl.createVertexArray();
+          gl.bindVertexArray(vao);
+          vbo = gl.createBuffer();
+          gl.bindBuffer(gl.ARRAY_BUFFER, vbo);
+          gl.bufferData(gl.ARRAY_BUFFER, vertices, gl.STATIC_DRAW);
+          [
+            [3, gl.SHORT, 0],
+            [3, gl.BYTE, 6],
+            [3, gl.UNSIGNED_BYTE, 9],
+            [2, gl.UNSIGNED_BYTE, 12],
+          ].forEach(([n, t, offset], i) => {
+            gl.enableVertexAttribArray(i);
+            gl.vertexAttribPointer(i, n, t, true, 16, offset);
+          });
+          ibo = gl.createBuffer();
+          gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ibo);
+          gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, indices, gl.STATIC_DRAW);
+          gl.bindVertexArray(null);
+          mesh = meta;
+          count = meta.indices;
+          span = meta.radius * 1.084;
+          const [angle] = initial[meta.key];
+          sun = axes(
+            ((meta.key === "aren" ? -58 : angle - 36) * pi) / 180,
+            meta.key === "aren" ? 0.722 : 0.841,
+          );
+          gl.bindFramebuffer(gl.FRAMEBUFFER, light.fb);
+          gl.viewport(0, 0, light.w, light.h);
+          gl.enable(gl.DEPTH_TEST);
+          gl.clear(gl.DEPTH_BUFFER_BIT);
+          gl.enable(gl.POLYGON_OFFSET_FILL);
+          gl.polygonOffset(1.24, 1.21);
+          lightPass({ sun, span });
+          drawGeometry();
+          gl.disable(gl.POLYGON_OFFSET_FILL);
+          gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+        }
+        function draw() {
+          if (!mesh) return;
+          const w = canvas.clientWidth,
+            h = canvas.clientHeight;
+          if (w === 0 || h === 0) return;
+          const dpr = Math.min(
+            moving ? 1 : Math.max(2, devicePixelRatio),
+            Math.sqrt((moving ? 1040000 : 3170000) / (w * h)),
+          );
+          const W = Math.min(4096, Math.ceil(w * dpr)),
+            H = Math.min(4096, Math.ceil(h * dpr));
+          if (!work || work.w !== W || work.h !== H) {
+            if (work) work.destroy();
+            work = target(W, H);
+            canvas.width = W;
+            canvas.height = H;
+          }
+          const aspect = w / h,
+            landscape = mesh.key === "harbor" ? 1 : 0;
+          const fit = Math.min(
+            (w < 720 ? 0.724 : 0.832) / Math.max(mesh.height, landscape ? 0.465 : 0.741),
+            (aspect * (w < 720 ? 0.922 : 0.831)) / mesh.rim,
+          );
+          scale = [(zoom * fit) / aspect, zoom * fit];
+          const eye = axes(az, el);
+          const pan = [offset[0], offset[1] + (w < 720 ? 0.084 : 0.029)];
+          const settings = {
+            sun,
+            eye,
+            span,
+            fit: scale,
+            pan,
+            shade: 0,
+            plaster: clay,
+            cutoff: landscape ? mesh.floor : -2,
+          };
+          gl.viewport(0, 0, W, H);
+          gl.enable(gl.DEPTH_TEST);
+          gl.bindFramebuffer(gl.FRAMEBUFFER, work.fb);
+          gl.clearColor(0.25, 0.33, 0.45, 1);
+          gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+          bind(0, light.depth);
+          objectPass(settings);
+          drawGeometry();
+          gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+          gl.disable(gl.DEPTH_TEST);
+          bind(1, work.colors[0]);
+          bind(2, work.colors[1]);
+          bind(3, work.depth);
+          finishPass({
+            ...settings,
+            colors: 1,
+            normals: 2,
+            depths: 3,
+            floorZ: mesh.floor,
+            landscape,
+            quick: moving ? 1 : 0,
+          });
+          gl.drawArrays(gl.TRIANGLES, 0, 3);
+          if (gl.getError() !== gl.NO_ERROR) throw Error("Invalid render state");
+        }
+        return { draw, upload };
+      }
+      function refresh(quick = false) {
+        if (quick) {
+          clearTimeout(settle);
+          moving = true;
+          settle = setTimeout(() => {
+            moving = false;
+            refresh();
+          }, 165);
+        }
+        if (pending) return;
+        pending = true;
+        requestAnimationFrame(() => {
+          pending = false;
+          try {
+            renderer?.draw();
+          } catch (err) {
+            fail(err);
+          }
+        });
+      }
+      function unshuffle(raw, start, length, stride) {
+        const out = new Uint8Array(length * stride);
+        for (let i = 0; i < stride; ++i) {
+          for (let j = 0; j < length; ++j) out[j * stride + i] = raw[start++];
+        }
+        return out;
+      }
+      async function unpack(meta, b64) {
+        const packed = atob(b64);
+        const bytes = new Uint8Array(packed.length);
+        for (let i = 0; i < packed.length; i++) bytes[i] = packed.charCodeAt(i);
+        const decoded = new Blob([bytes]).stream().pipeThrough(new DecompressionStream("deflate"));
+        const raw = new Uint8Array(await new Response(decoded).arrayBuffer());
+        const nv = meta.vertices,
+          ni = meta.indices;
+        if (raw.length !== nv * 16 + ni * 4) throw Error("Incomplete mesh");
+        const data = unshuffle(raw, 0, nv, 16);
+        const indices = new Uint32Array(unshuffle(raw, nv * 16, ni, 4).buffer);
+        for (let i = 1; i < ni; ++i) indices[i] += indices[i - 1];
+        return [data, indices];
+      }
+      const packed = new Map();
+      const requests = new Map();
+      window.firstWatchMesh = (meta, b64) => packed.set(meta.key, [meta, b64]);
+      function fetchLocal(key) {
+        if (packed.has(key)) return Promise.resolve(packed.get(key));
+        if (requests.has(key)) return requests.get(key);
+        const script = document.createElement("script");
+        const promise = new Promise((resolve, reject) => {
+          script.onerror = () => reject(Error("Missing local asset: " + key));
+          script.onload = () =>
+            packed.has(key) ? resolve(packed.get(key)) : reject(Error("Invalid mesh: " + key));
+        }).finally(() => {
+          requests.delete(key);
+          script.remove();
+        });
+        requests.set(key, promise);
+        script.src = "views/" + key + ".js";
+        document.body.appendChild(script);
+        return promise;
+      }
+      function home() {
+        if (!model) return;
+        const [yaw, pitch] = initial[model.key];
+        az = (yaw * pi) / 180;
+        el = (pitch * pi) / 180;
+        zoom = 1;
+        offset = [0, 0];
+        refresh();
+      }
+      async function choose(key) {
+        if (!Object.hasOwn(initial, key)) key = "aren";
+        const tick = ++revision;
+        busy.hidden = false;
+        busy.textContent = "Loading mesh…";
+        items.forEach((el) => el.setAttribute("aria-pressed", String(el.dataset.key === key)));
+        try {
+          const [meta, src] = await fetchLocal(key);
+          if (tick !== revision) return;
+          const [v, i] = await unpack(meta, src);
+          if (tick !== revision) return;
+          renderer.upload(meta, v, i);
+          model = meta;
+          current = key;
+          const englishTitles = { aren: "The Colossus", courier: "Cliffside Courier", sloop: "Northbound Sloop", harbor: "Strait & Harbor" };
+          $("title").textContent = englishTitles[key] || meta.title;
+          $("no").textContent = "0" + (Object.keys(initial).indexOf(key) + 1) + " / 04";
+          $("amount").textContent =
+            key === "harbor"
+              ? "Architecture & terrain excerpt · excludes distant mist & animated sea"
+              : (meta.indices / 3).toLocaleString("en-US") + " triangles";
+          $("back").href =
+            "index.html#" + { aren: "colossus0", courier: "hero0", sloop: "boat", harbor: "high" }[key];
+          try {
+            history.replaceState(null, "", "#" + key);
+          } catch {}
+          home();
+          renderer.draw();
+          busy.hidden = true;
+        } catch (err) {
+          if (tick === revision) fail(err);
+        }
+      }
+      function orbit(dx, dy) {
+        az -= dx;
+        el = clamp(el + dy, -1.404, 1.48);
+        refresh(true);
+      }
+      function zoomBy(factor, pivot = [0, 0]) {
+        const unscaled = zoom;
+        zoom = clamp(zoom * factor, 0.47, 6.36);
+        offset = offset.map((value, i) => clamp(pivot[i] + ((value - pivot[i]) * zoom) / unscaled, -6, 6));
+        refresh(true);
+      }
+      function panBy(dx, dy) {
+        offset[0] = clamp(offset[0] + (dx * 2) / canvas.clientWidth, -6, 6);
+        offset[1] = clamp(offset[1] - (dy * 2) / canvas.clientHeight, -6, 6);
+        refresh(true);
+      }
+      function pivot(x, y) {
+        const rect = canvas.getBoundingClientRect();
+        return [
+          ((x - rect.left) * 2) / rect.width - 1,
+          1 - ((y - rect.top) * 2) / rect.height - (rect.width < 720 ? 0.084 : 0.029),
+        ];
+      }
+      const pointers = new Map();
+      function pair() {
+        const [[x1, y1], [x2, y2]] = [...pointers.values()];
+        return [(x1 + x2) * 0.5, (y1 + y2) * 0.5, Math.max(1, Math.hypot(x1 - x2, y1 - y2))];
+      }
+      canvas.addEventListener("pointerdown", (e) => {
+        e.preventDefault();
+        canvas.focus({ preventScroll: true });
+        canvas.setPointerCapture(e.pointerId);
+        pointers.set(e.pointerId, [e.clientX, e.clientY]);
+      });
+      canvas.addEventListener("pointermove", (e) => {
+        if (!pointers.has(e.pointerId)) return;
+        const old = pointers.get(e.pointerId);
+        const a = pointers.size > 1 ? pair() : null;
+        pointers.set(e.pointerId, [e.clientX, e.clientY]);
+        if (a) {
+          const b = pair();
+          zoomBy(b[2] / a[2], pivot(a[0], a[1]));
+          panBy(b[0] - a[0], b[1] - a[1]);
+          return;
+        }
+        const dx = e.clientX - old[0],
+          dy = e.clientY - old[1];
+        if (e.shiftKey || e.buttons === 2) {
+          panBy(dx, dy);
+          return;
+        }
+        const scale = Math.min(canvas.clientWidth, canvas.clientHeight);
+        orbit((4.1 * dx) / scale, (3.65 * dy) / scale);
+      });
+      for (const evt of ["pointerup", "pointercancel", "lostpointercapture"]) {
+        canvas.addEventListener(evt, (e) => pointers.delete(e.pointerId));
+      }
+      canvas.addEventListener(
+        "wheel",
+        (e) => {
+          e.preventDefault();
+          zoomBy(
+            Math.exp(-clamp(e.deltaY * (e.deltaMode === 1 ? 0.038 : 0.00146), -0.311, 0.311)),
+            pivot(e.clientX, e.clientY),
+          );
+        },
+        { passive: false },
+      );
+      canvas.addEventListener("contextmenu", (e) => e.preventDefault());
+      canvas.addEventListener("dblclick", home);
+      canvas.addEventListener("webglcontextlost", (e) => {
+        e.preventDefault();
+        busy.textContent = "Restoring 3D view…";
+        busy.hidden = false;
+      });
+      canvas.addEventListener("webglcontextrestored", () => init(current));
+      window.addEventListener("keydown", (e) => {
+        if (e.metaKey || e.ctrlKey || e.altKey) return;
+        const actions = {
+          ArrowLeft: () => orbit(-0.165, 0),
+          ArrowRight: () => orbit(0.165, 0),
+          ArrowDown: () => orbit(0, -0.12),
+          ArrowUp: () => orbit(0, 0.12),
+          "-": () => zoomBy(0.817),
+          "+": () => zoomBy(1.224),
+          "=": () => zoomBy(1.224),
+          Home: home,
+        };
+        if (e.target === canvas && e.key === " ") {
+          e.preventDefault();
+          home();
+        }
+        if (Object.hasOwn(actions, e.key)) {
+          e.preventDefault();
+          actions[e.key]();
+        }
+      });
+      $("more").onclick = () => zoomBy(1.245);
+      $("less").onclick = () => zoomBy(1 / 1.245);
+      $("home").onclick = home;
+      items.forEach((b) => (b.onclick = () => choose(b.dataset.key)));
+      finishes.forEach(
+        (b) =>
+          (b.onclick = () => {
+            clay = Number(b.dataset.clay);
+            finishes.forEach((t) => t.setAttribute("aria-pressed", String(t === b)));
+            refresh();
+          }),
+      );
+      window.addEventListener("hashchange", () => choose(location.hash.slice(1)));
+      new ResizeObserver(() => refresh()).observe(canvas);
+      function init(key) {
+        try {
+          gl = canvas.getContext("webgl2", {
+            antialias: false,
+            alpha: false,
+            depth: false,
+            powerPreference: "low-power",
+          });
+          if (!gl || !window.DecompressionStream) throw Error("WebGL 2 + DecompressionStream required");
+          renderer = createRenderer();
+          choose(key);
+        } catch (err) {
+          fail(err);
+        }
+      }
+      init(location.hash.slice(1));
+    </script>
+  </body>
+</html>

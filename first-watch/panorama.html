@@ -1,0 +1,798 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <title>The First Watch · 360° Panorama</title>
+    <meta name="theme-color" content="#172f38" />
+    <meta
+      name="description"
+      content="Procedural 3D coastal strait built in Blender and Cycles (8.45M polygons, 1,623 objects, 0 image textures). Compare clay vs. render, look around in 360°, or orbit live WebGL 2 meshes."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="The First Watch · 24 Views, Clay Slider, 360° &amp; 3D Meshes" />
+    <meta
+      property="og:description"
+      content="Procedural 3D coastal strait built in Blender and Cycles (8.45M polygons, 0 image textures). Drag the clay-vs-render slider, explore 360° panoramas, or orbit live 3D meshes."
+    />
+    <meta property="og:url" content="https://leroll.github.io/play-html/first-watch/" />
+    <meta property="og:image" content="https://leroll.github.io/play-html/first-watch/preview.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:site" content="@leroll_argmax" />
+    <meta name="twitter:title" content="The First Watch · 24 Views, Clay Slider, 360° &amp; 3D Meshes" />
+    <meta
+      name="twitter:description"
+      content="Procedural 3D coastal strait built in Blender and Cycles (8.45M polygons, 0 image textures). Drag clay vs. render, explore 360° panoramas, or orbit live 3D meshes."
+    />
+    <meta name="twitter:image" content="https://leroll.github.io/play-html/first-watch/preview.jpg" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 52'%3E%3Cpath fill='none' stroke='%23ffbd85' stroke-width='4' stroke-linecap='round' d='M13 28a19 19 0 0 1 38 0M3 28h58M11 37h42M22 46h20'/%3E%3C/svg%3E" />
+    <style>
+      :root {
+        color-scheme: dark;
+        --paper: #fffae9;
+        --brass: #ffda95;
+        --rule: #fffbdd63;
+        --serif: Georgia, "Iowan Old Style", "Palatino Linotype", "Times New Roman", serif;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        color: var(--paper);
+        font:
+          15px/1.5 system-ui,
+          -apple-system,
+          BlinkMacSystemFont,
+          "Segoe UI",
+          sans-serif;
+        background: #142939;
+        -webkit-font-smoothing: antialiased;
+      }
+      main {
+        height: 100vh;
+        height: 100dvh;
+        width: 100%;
+        isolation: isolate;
+        position: relative;
+        overflow: hidden;
+      }
+      canvas,
+      .matte {
+        width: 100%;
+        height: 100%;
+        position: absolute;
+        inset: 0;
+      }
+      canvas {
+        cursor: grab;
+        touch-action: none;
+        outline: 0;
+      }
+      canvas:active {
+        cursor: grabbing;
+      }
+      .matte {
+        pointer-events: none;
+        background: linear-gradient(#091c30a3, transparent 17%, transparent 61%, #05192858 77%, #03192cdd);
+      }
+      #chrome {
+        transition: opacity 0.18s;
+        text-shadow: 0 1px 7px #0008;
+      }
+      .hide #chrome {
+        visibility: hidden;
+        opacity: 0;
+      }
+      a,
+      button {
+        cursor: pointer;
+        color: inherit;
+        font: inherit;
+        text-decoration: none;
+        background: none;
+        border: none;
+        padding: 0;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 9px;
+        text-shadow: inherit;
+        -webkit-tap-highlight-color: transparent;
+      }
+      a:hover,
+      button:hover {
+        color: var(--brass);
+      }
+      :focus-visible {
+        outline: 2px solid var(--brass);
+        outline-offset: 3px;
+      }
+      svg {
+        width: 20px;
+        height: 20px;
+        display: block;
+        stroke: currentColor;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        stroke-width: 1.5;
+        fill: none;
+      }
+      header,
+      footer {
+        display: flex;
+        position: absolute;
+        align-items: center;
+        justify-content: space-between;
+        left: max(4vw, env(safe-area-inset-left));
+        right: max(4vw, env(safe-area-inset-right));
+      }
+      header {
+        top: max(24px, env(safe-area-inset-top));
+        pointer-events: none;
+      }
+      header > * {
+        pointer-events: auto;
+      }
+      header a {
+        font-size: 14px;
+        letter-spacing: 0.05em;
+      }
+      #bearing {
+        display: flex;
+        gap: 13px;
+        align-items: center;
+        font:
+          500 13px ui-monospace,
+          "SF Mono",
+          monospace;
+        letter-spacing: 0.085em;
+        font-variant-numeric: tabular-nums;
+      }
+      #needle {
+        width: 46px;
+        height: 46px;
+        stroke: none;
+        fill: var(--paper);
+      }
+      footer {
+        bottom: max(26px, env(safe-area-inset-bottom));
+        border-top: 1px solid var(--rule);
+        min-height: 48px;
+        padding-top: 20px;
+        gap: 20px;
+      }
+      nav {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: clamp(18px, 3vw, 52px);
+      }
+      nav button {
+        white-space: nowrap;
+        gap: 9px;
+        letter-spacing: 0.08em;
+        min-height: 36px;
+      }
+      nav i {
+        width: 8px;
+        height: 8px;
+        transform: rotate(45deg);
+        border: 1px solid currentColor;
+      }
+      nav button[aria-pressed="true"] {
+        color: var(--brass);
+        font-weight: 650;
+      }
+      nav button[aria-pressed="true"] i {
+        background: var(--brass);
+        outline: 1px solid var(--brass);
+        outline-offset: 3px;
+      }
+      #caption {
+        position: absolute;
+        bottom: max(132px, 18%);
+        left: max(4vw, env(safe-area-inset-left));
+        max-width: 78vw;
+        pointer-events: none;
+      }
+      .eyeline {
+        color: var(--brass);
+        font-size: 13px;
+        font-weight: 550;
+        letter-spacing: 0.1em;
+      }
+      h1 {
+        font: 700 clamp(36px, 3.8vw, 62px)/1.28 var(--serif);
+        letter-spacing: 0.11em;
+        margin: 9px 0 14px;
+      }
+      #turn {
+        border-bottom: 1px solid var(--rule);
+        pointer-events: auto;
+        font-size: 14px;
+        letter-spacing: 0.06em;
+        padding-bottom: 3px;
+      }
+      #turn svg {
+        width: 18px;
+        height: 18px;
+      }
+      #controls {
+        display: flex;
+        align-items: center;
+        gap: 18px;
+      }
+      #controls button {
+        width: 34px;
+        height: 34px;
+      }
+      #controls svg {
+        width: 22px;
+        height: 22px;
+      }
+      #hint {
+        font-size: 13px;
+        opacity: 0.92;
+        letter-spacing: 0.04em;
+      }
+      #status {
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        transform: translate(-50%, -50%);
+        text-align: center;
+        background: #0e2236de;
+        color: #f9ebcf;
+        padding: 14px 26px;
+        border-radius: 4px;
+        max-width: 90%;
+        width: max-content;
+        pointer-events: auto;
+      }
+      #restore {
+        position: absolute;
+        right: 4vw;
+        top: max(env(safe-area-inset-top), 20px);
+        background: #0e22368f;
+        border-radius: 50%;
+        width: 38px;
+        height: 38px;
+      }
+      #status a {
+        border-bottom: 1px solid var(--rule);
+      }
+      [hidden] {
+        display: none !important;
+      }
+      @media (max-width: 1120px) {
+        #hint {
+          display: none;
+        }
+        nav {
+          gap: clamp(16px, 4vw, 64px);
+        }
+      }
+      @media (max-width: 780px) {
+        header {
+          top: max(16px, env(safe-area-inset-top));
+        }
+        footer {
+          bottom: max(21px, env(safe-area-inset-bottom));
+          padding-top: 13px;
+        }
+        nav {
+          width: 100%;
+          gap: 6px;
+        }
+        nav button {
+          font-size: 14px;
+          gap: 6px;
+          letter-spacing: 0;
+        }
+        nav i {
+          width: 6px;
+          height: 6px;
+        }
+        nav button[aria-pressed="true"] i {
+          outline-offset: 2px;
+        }
+        #controls {
+          position: absolute;
+          right: 0;
+          bottom: 85px;
+          gap: 13px;
+          flex-direction: column;
+        }
+        #controls button {
+          border-radius: 50%;
+          background: #13243b61;
+          width: 36px;
+          height: 36px;
+        }
+        #controls svg {
+          width: 19px;
+          height: 19px;
+        }
+        #caption {
+          bottom: max(102px, 14%);
+        }
+        #bearing {
+          gap: 10px;
+          font-size: 11px;
+        }
+        #needle {
+          width: 36px;
+          height: 36px;
+        }
+        header a,
+        .eyeline,
+        #turn {
+          font-size: 13px;
+        }
+        h1 {
+          font-size: 32px;
+        }
+        .matte {
+          background: linear-gradient(#05172f96, transparent 16%, transparent 62%, #0a1b3452 76%, #061a30ef);
+        }
+      }
+      @media (max-height: 540px) {
+        header {
+          top: max(8px, env(safe-area-inset-top));
+        }
+        footer {
+          padding-top: 6px;
+          bottom: max(6px, env(safe-area-inset-bottom));
+        }
+        #caption {
+          bottom: 60px;
+        }
+        h1 {
+          font-size: 24px;
+          margin: 3px 0 5px;
+        }
+        .eyeline,
+        #turn {
+          font-size: 12px;
+        }
+        #controls {
+          bottom: 56px;
+          gap: 6px;
+        }
+        #needle {
+          width: 34px;
+          height: 34px;
+        }
+      }
+      @media (max-width: 370px) {
+        nav button {
+          font-size: 13px;
+        }
+        nav i {
+          display: none;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        #chrome {
+          transition: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <canvas
+        id="sky"
+        tabindex="0"
+        aria-label="First-person 360 degree panorama. Drag or use arrow keys to look around, scroll or pinch to zoom, double-click to reset."
+      ></canvas>
+      <div id="chrome">
+        <div class="matte"></div>
+        <header>
+          <a href="index.html"
+            ><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12H3m7-7-7 7 7 7" /></svg>24 Views</a
+          >
+          <div id="bearing" aria-label="Compass bearing">
+            <span id="bearingText">000°</span>
+            <svg id="needle" viewBox="-26 -26 52 52" aria-hidden="true">
+              <circle r="18.5" stroke="currentColor" stroke-width=".8" fill="none" opacity=".86" />
+              <path d="M0-25 3-6 11-11 6-3 21 0 6 3 11 11 3 6 0 21-3 6-11 11-6 3-21 0-6-3-11-11-3-6Z" />
+              <path d="M0-25 3-6 0 0-3-6Z" fill="#bf3824" />
+              <circle r="2.1" fill="#233952" />
+            </svg>
+          </div>
+        </header>
+        <div id="caption" aria-live="polite">
+          <div class="eyeline">360° PANORAMA · EYE LEVEL 1.65 M</div>
+          <h1 id="title"></h1>
+          <button id="turn">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M7 18C4 17 2 15 2 12c0-4 5-7 10-7s10 3 10 7-5 7-10 7m4-4-4 4 4 4" /></svg
+            ><span id="turnText"></span>
+          </button>
+        </div>
+        <footer>
+          <nav aria-label="Choose viewpoint">
+            <button data-stop="gate"><i></i>West Gate</button>
+            <button data-stop="bridge"><i></i>Bridge</button>
+            <button data-stop="steps"><i></i>Colossus</button>
+            <button data-stop="pier"><i></i>Pier</button>
+            <button data-stop="bow"><i></i>Sloop Bow</button>
+          </nav>
+          <span id="hint">Drag to look · Scroll to zoom · Double-click reset</span>
+          <div id="controls">
+            <button id="out" aria-label="Zoom out" title="Zoom out (−)">
+              <svg viewBox="0 0 24 24"><path d="M4 12h16" /></svg>
+            </button>
+            <button id="in" aria-label="Zoom in" title="Zoom in (+)">
+              <svg viewBox="0 0 24 24"><path d="M4 12h16m-8-8v16" /></svg>
+            </button>
+            <button id="home" aria-label="Reset view" title="Reset view (Home)">
+              <svg viewBox="0 0 24 24"><path d="M3 10a9.2 9.2 0 1 1 1.3 7M3 4v6h6" /></svg>
+            </button>
+            <button id="hide" aria-label="Hide interface" title="Hide interface (H)">
+              <svg viewBox="0 0 24 24"><path d="M9 3H3v6m12-6h6v6M3 15v6h6m12-6v6h-6" /></svg>
+            </button>
+          </div>
+        </footer>
+      </div>
+      <button id="restore" hidden aria-label="Show interface">
+        <svg viewBox="0 0 24 24"><path d="M3 9h6V3m6 0v6h6M3 15h6v6m6 0v-6h6" /></svg>
+      </button>
+      <div id="status" role="status">Loading panorama…</div>
+    </main>
+    <script>
+      "use strict";
+      const $ = (id) => document.getElementById(id);
+      const canvas = $("sky"),
+        statusBox = $("status");
+      const limit = (x, l, h) => Math.min(h, Math.max(l, x));
+      const rad = Math.PI / 180;
+      const stops = {
+        gate: ["West Gate", [94, 9, 69], "Turn toward the keep", [300, 42, 69]],
+        bridge: ["The Sea Bridge", [98, 16, 66], "Look back at the castle", [269, 9, 61]],
+        steps: ["Beneath the Colossus", [10, 24, 66], "Look out over the strait", [229, -9, 69]],
+        pier: ["Harbor Landing", [-34, 11, 65], "Watch the sloop", [245, 11, 61]],
+        bow: ["Northbound Bow", [0, 10, 60], "Look up at the colossus", [48, 24, 67]],
+      };
+      // Keep the tower, forecastle and boat within a narrower portrait field of view.
+      const portrait = {
+        pier: [[-45, 10, 70], null],
+        bow: [[-8, 6, 67], null],
+        steps: [
+          [10, 16, 65],
+          [240, -10, 67],
+        ],
+      };
+      let yaw = 0,
+        pitch = 0,
+        fov = 60,
+        spot = "",
+        reverse = false,
+        requestNo = 0,
+        repaint = 0,
+        sweep = 0;
+      let viewer;
+      const buttons = [...document.querySelectorAll("[data-stop]")];
+      function createViewer() {
+        const gl = canvas.getContext("webgl2", {
+          alpha: false,
+          antialias: false,
+          depth: false,
+          stencil: false,
+        });
+        if (!gl) throw new Error("WebGL 2");
+        const program = gl.createProgram();
+        const shaders = [
+          [
+            gl.VERTEX_SHADER,
+            `#version 300 es
+out vec2 uv;
+void main(){
+    uv=vec2(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.);
+    gl_Position=vec4(uv,0.,1.);
+}`,
+          ],
+          [
+            gl.FRAGMENT_SHADER,
+            `#version 300 es
+precision highp float;
+in vec2 uv;
+uniform vec4 lens;
+uniform sampler2D pano;
+out vec4 color;
+const float TAU=6.28318530718;
+void main(){
+    vec2 s=uv*lens.zw;
+    vec2 cs=vec2(cos(lens.y),sin(lens.y));
+    vec3 dir=normalize(vec3(s.x,cs.x*s.y+cs.y,cs.x-cs.y*s.y));
+    vec2 p=vec2(.5)+(vec2(atan(dir.x,dir.z)+lens.x,-2.*asin(clamp(dir.y,-1.,1.))))/TAU;
+    // Correct derivatives across the antimeridian before sampling the mip chain.
+    vec2 dx=dFdx(p),dy=dFdy(p);
+    dx.x-=round(dx.x);
+    dy.x-=round(dy.x);
+    color=textureGrad(pano,p,dx,dy);
+}`,
+          ],
+        ];
+        for (const [type, src] of shaders) {
+          const sh = gl.createShader(type);
+          gl.shaderSource(sh, src);
+          gl.compileShader(sh);
+          if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(sh));
+          gl.attachShader(program, sh);
+          gl.deleteShader(sh);
+        }
+        gl.linkProgram(program);
+        if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(program));
+        gl.useProgram(program);
+        const lens = gl.getUniformLocation(program, "lens");
+        const texture = gl.createTexture();
+        gl.bindTexture(gl.TEXTURE_2D, texture);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+        const max = Math.min(
+          gl.getParameter(gl.MAX_TEXTURE_SIZE),
+          matchMedia("(pointer:coarse)").matches ? 4096 : 8192,
+        );
+        let ready = false;
+        return {
+          upload(img) {
+            let source = img;
+            if (img.naturalWidth > max) {
+              const small = document.createElement("canvas");
+              small.width = max;
+              small.height = max / 2;
+              const ctx = small.getContext("2d", { alpha: false });
+              ctx.imageSmoothingQuality = "high";
+              ctx.drawImage(img, 0, 0, max, max / 2);
+              source = small;
+            }
+            gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, source);
+            gl.generateMipmap(gl.TEXTURE_2D);
+            if (gl.getError() !== gl.NO_ERROR) throw new Error("Texture upload");
+            ready = true;
+          },
+          draw() {
+            if (!ready) return;
+            const w = canvas.clientWidth,
+              h = canvas.clientHeight;
+            if (!w || !h) return;
+            const density = Math.min(window.devicePixelRatio || 1, 2.5, 4400 / Math.max(w, h));
+            const ww = Math.round(w * density),
+              hh = Math.round(h * density);
+            if (ww !== canvas.width || hh !== canvas.height) {
+              canvas.width = ww;
+              canvas.height = hh;
+            }
+            gl.viewport(0, 0, ww, hh);
+            const y = spread();
+            gl.uniform4f(lens, yaw * rad, pitch * rad, (y * w) / h, y);
+            gl.drawArrays(gl.TRIANGLES, 0, 3);
+          },
+        };
+      }
+
+      function spread() {
+        const ratio = canvas.clientWidth / Math.max(canvas.clientHeight, 1);
+        return Math.tan(0.5 * fov * rad) * limit(1.56 / ratio, 0.71, 1.28);
+      }
+      function draw() {
+        if (repaint) return;
+        repaint = requestAnimationFrame(() => {
+          repaint = 0;
+          viewer?.draw();
+          const heading = ((Math.round(yaw) % 360) + 360) % 360;
+          $("bearingText").textContent = String(heading).padStart(3, "0") + "°";
+          $("needle").style.transform = "rotate(" + -yaw + "deg)";
+        });
+      }
+      function angle(x) {
+        return ((((x + 180) % 360) + 360) % 360) - 180;
+      }
+      function cancel() {
+        cancelAnimationFrame(sweep);
+        sweep = 0;
+      }
+      function orient(back = false, jump = false) {
+        if (!stops[spot]) return;
+        cancel();
+        reverse = back;
+        const info = stops[spot];
+        $("turnText").textContent = reverse ? "Return to initial view" : info[2];
+        const narrow = canvas.clientWidth < 0.8 * canvas.clientHeight;
+        const adjustment = narrow && portrait[spot]?.[Number(reverse)];
+        const [y, p, z] = adjustment || info[reverse ? 3 : 1];
+        if (jump || matchMedia("(prefers-reduced-motion: reduce)").matches) {
+          [yaw, pitch, fov] = [y, p, z];
+          draw();
+          return;
+        }
+        const a = yaw,
+          b = pitch,
+          c = fov,
+          arc = angle(y - a),
+          start = performance.now();
+        function step(now) {
+          const u = limit((now - start) / (380 + Math.abs(arc) * 3.9), 0, 1);
+          const t = u * u * (3 - 2 * u);
+          yaw = a + arc * t;
+          pitch = b + (p - b) * t;
+          fov = c + (z - c) * t;
+          draw();
+          sweep = u < 1 ? requestAnimationFrame(step) : 0;
+        }
+        sweep = requestAnimationFrame(step);
+      }
+      function fail() {
+        statusBox.hidden = false;
+        statusBox.innerHTML =
+          'Panorama unavailable. Ensure your browser supports WebGL 2.<br><a href="index.html">Open the 24 rendered views</a>';
+      }
+      const waiting = new Map();
+      window.firstWatchLook = (key, src) => {
+        if (waiting.has(key)) waiting.get(key).src = src;
+      };
+      function loadImage(key) {
+        if (waiting.has(key)) return waiting.get(key).promise;
+        const script = document.createElement("script");
+        const ticket = {};
+        ticket.promise = new Promise((resolve, reject) => {
+          // An invalid local script may finish without supplying its matching panorama.
+          script.onerror = () => reject(new Error("Missing panorama " + key));
+          script.onload = () =>
+            ticket.src ? resolve(ticket.src) : reject(new Error("Invalid panorama " + key));
+        }).finally(() => {
+          waiting.delete(key);
+          script.remove();
+        });
+        waiting.set(key, ticket);
+        script.src = "views/look-" + key + ".js";
+        document.head.appendChild(script);
+        return ticket.promise;
+      }
+      async function visit(key) {
+        if (!Object.hasOwn(stops, key)) key = "bridge";
+        if (!viewer) return;
+        const current = ++requestNo;
+        cancel();
+        statusBox.textContent = "Loading panorama…";
+        statusBox.hidden = false;
+        try {
+          const img = new Image();
+          img.src = await loadImage(key);
+          if (current !== requestNo) return;
+          await img.decode();
+          if (current !== requestNo) return;
+          viewer.upload(img);
+          spot = key;
+          try {
+            history.replaceState(null, "", "#" + key);
+          } catch {}
+          $("title").textContent = stops[spot][0];
+          for (const button of buttons)
+            button.setAttribute("aria-pressed", String(button.dataset.stop === spot));
+          orient(false, true);
+          statusBox.hidden = true;
+        } catch (e) {
+          if (current === requestNo) fail();
+        }
+      }
+      function zoom(ratio) {
+        cancel();
+        fov = limit((Math.atan(Math.tan(0.5 * fov * rad) * ratio) * 2) / rad, 20, 96);
+        draw();
+      }
+      function pan(dx, dy) {
+        cancel();
+        const unit = (2 * spread()) / rad / Math.max(1, canvas.clientHeight);
+        yaw = angle(yaw - dx * unit);
+        pitch = limit(pitch + dy * unit, -89.95, 89.95);
+        draw();
+      }
+      const touches = new Map();
+      function center() {
+        const [[x, y], [u, v]] = [...touches.values()];
+        return [(x + u) / 2, (y + v) / 2, Math.max(1, Math.hypot(x - u, y - v))];
+      }
+      canvas.addEventListener("pointerdown", (e) => {
+        if (e.button !== 0 || touches.size >= 2) return;
+        cancel();
+        canvas.setPointerCapture(e.pointerId);
+        touches.set(e.pointerId, [e.clientX, e.clientY]);
+      });
+      canvas.addEventListener("pointermove", (e) => {
+        if (!touches.has(e.pointerId)) return;
+        const single = touches.size === 1;
+        const initial = single ? touches.get(e.pointerId) : center();
+        touches.set(e.pointerId, [e.clientX, e.clientY]);
+        const next = single ? touches.get(e.pointerId) : center();
+        pan(next[0] - initial[0], next[1] - initial[1]);
+        if (!single) zoom(initial[2] / next[2]);
+      });
+      for (const event of ["pointerup", "pointercancel", "lostpointercapture"]) {
+        canvas.addEventListener(event, (e) => touches.delete(e.pointerId));
+      }
+      canvas.addEventListener(
+        "wheel",
+        (e) => {
+          e.preventDefault();
+          zoom(Math.exp(limit(e.deltaY * (e.deltaMode ? 16 : 1) * 0.0017, -0.34, 0.34)));
+        },
+        { passive: false },
+      );
+      canvas.addEventListener("dblclick", () => orient());
+      function hide(value) {
+        document.querySelector("main").classList.toggle("hide", value);
+        $("restore").hidden = !value;
+        canvas.focus({ preventScroll: true });
+      }
+      for (const button of buttons) button.onclick = () => visit(button.dataset.stop);
+      $("turn").onclick = () => orient(!reverse);
+      $("in").onclick = () => zoom(0.8);
+      $("out").onclick = () => zoom(1.25);
+      $("home").onclick = () => orient();
+      $("hide").onclick = () => hide(true);
+      $("restore").onclick = () => hide(false);
+      document.addEventListener("keydown", (e) => {
+        if (e.ctrlKey || e.metaKey || e.altKey) return;
+        const move = canvas.clientHeight * 0.054;
+        switch (e.key.toLowerCase()) {
+          case "arrowup":
+            pan(0, move);
+            break;
+          case "arrowdown":
+            pan(0, -move);
+            break;
+          case "arrowleft":
+            pan(move, 0);
+            break;
+          case "arrowright":
+            pan(-move, 0);
+            break;
+          case "home":
+            orient();
+            break;
+          case "+":
+          case "=":
+            zoom(0.85);
+            break;
+          case "-":
+            zoom(1 / 0.85);
+            break;
+          case "escape":
+            hide(false);
+            break;
+          case "h":
+            hide($("restore").hidden);
+            break;
+          default:
+            if (/^[1-5]$/.test(e.key)) visit(buttons[Number(e.key) - 1].dataset.stop);
+            else return;
+        }
+        e.preventDefault();
+      });
+      window.addEventListener("resize", draw);
+      window.addEventListener("hashchange", () => visit(location.hash.slice(1)));
+      canvas.addEventListener("webglcontextlost", (e) => {
+        e.preventDefault();
+        requestNo++;
+        viewer = null;
+        fail();
+      });
+      function init() {
+        try {
+          viewer = createViewer();
+          visit(location.hash.slice(1));
+        } catch (e) {
+          fail();
+        }
+      }
+      canvas.addEventListener("webglcontextrestored", init);
+      init();
+    </script>
+  </body>
+</html>
