@@ -4,7 +4,7 @@ Procedural 3D coastal strait built in **Blender + Cycles** — **8.45M polygons*
 
 [![The First Watch — drag clay vs. Cycles render in browser](preview.jpg)](https://leroll.github.io/play-html/first-watch/)
 
-*▲ Click to open the interactive browser viewer: compare clay geometry vs. Cycles render across 24 cameras, look around in 360° from 5 viewpoints, or orbit the real-time WebGL 2 meshes.*
+*▲ Click to open the interactive browser viewer: compare clay geometry vs. Cycles render across 24 cameras, look around in 360° from 5 viewpoints, or orbit the real-time WebGL 2 meshes. Watch the [20s Cycles short film on X](https://x.com/leroll_argmax/status/2137538119088095615) ([@leroll_argmax](https://x.com/leroll_argmax)).*
 
 ## Interactive Pages
 

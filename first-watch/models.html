@@ -206,7 +206,16 @@
         position: absolute;
         right: 3.5%;
         bottom: 4.2%;
-        pointer-events: none;
+        pointer-events: auto;
+      }
+      .credit a {
+        color: inherit;
+        text-decoration: none;
+        border-bottom: 1px solid var(--line);
+      }
+      .credit a:hover {
+        color: var(--foil);
+        border-color: var(--foil);
       }
       .tools,
       .modes,
@@ -464,7 +473,10 @@
           <h1 id="title">The Colossus</h1>
           <div id="amount"></div>
         </div>
-        <div class="credit">WEBGL 2 · LIVE MESH</div>
+        <div class="credit">
+          WEBGL 2 · LIVE MESH · <a href="https://x.com/leroll_argmax" target="_blank" rel="noopener noreferrer">@leroll_argmax</a> ·
+          <a href="https://x.com/leroll_argmax/status/2137538119088095615" target="_blank" rel="noopener noreferrer">20s Film on X</a>
+        </div>
         <div id="busy" role="status"><div>Loading mesh…</div></div>
       </section>
       <footer>
