@@ -12,6 +12,17 @@ Procedural 3D coastal strait built in **Blender + Cycles** — **8.45M polygons*
 - **[360° Panoramas (`panorama.html`)](https://leroll.github.io/play-html/first-watch/panorama.html)** — First-person spherical Cycles panoramas at eye level (`1.65 m`) from the West Gate, Sea Bridge, Colossus Steps, Harbor Pier, and Sloop Bow.
 - **[Live 3D Meshes (`models.html`)](https://leroll.github.io/play-html/first-watch/models.html)** — Orbit the Colossus (`439.5k` tris), Courier (`183.1k` tris), Northbound Sloop (`98.1k` tris), and Strait & Harbor excerpt (`1.19M` tris) in WebGL 2 with Base Color / Clay switching.
 
+## Procedural Blender Source (`blender/`)
+
+The full Blender 5.2 LTS Python modeling, animation, rendering, and spatial verification pipeline is included in [`blender/`](blender/):
+
+- **Scene assembly & geometry (`blender/render.py`, `monument.py`, `town.py`, `gate.py`, `sloop.py`, `pilgrim.py`, `sea.py`, `weather.py`, ...)** — Procedural mesh builders, Geometry Nodes wake/waves, and 105 Cycles shader graphs with zero image textures.
+- **Walkable terrain raycast audit (`blender/audit.py`)** — Casts `5,673` downward rays across 1,891 stations (centerline + ±0.394 m shoulders) along the West Gate → Sea Bridge → Colossus stairs and Harbor Pier routes to verify continuous footing.
+- **Animation & arch clearance verifier (`blender/verify.py`)** — Reopens the saved `.blend` with auto-execution disabled and checks camera cut continuity, figure heights, and every vertex of the sloop hull and rigging across all `126` arch-crossing frames (`7.92 m` minimum vertical mast clearance under the `20.35 m` main arch).
+- **Short film & viewer exporters (`blender/sequence.py`, `film.py`, `lookout.py`, `meshes.py`)** — Keyframed 5-shot 456-frame film assembler, 8K spherical panorama renderer, and compressed WebGL 2 mesh exporter.
+
+See [`blender/README.md`](blender/README.md) for rebuild commands.
+
 ## Scene Numbers
 
 - **Geometry**: `8.45M` polygons · `1,623` objects · `105` procedural materials · `0` image textures or camera projections
