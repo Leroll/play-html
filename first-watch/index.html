@@ -805,15 +805,15 @@
       <nav class="nav" aria-label="Camera groups and shading">
         <div id="places"></div>
         <div class="modes" aria-label="Shading mode">
-          <button data-mode="render" aria-pressed="false">Render</button>
-          <button data-mode="compare" aria-pressed="true">Clay Split</button>
+          <button data-mode="render" aria-pressed="true">Render</button>
+          <button data-mode="compare" aria-pressed="false">Clay Split</button>
           <button data-mode="clay" aria-pressed="false">Clay</button>
         </div>
       </nav>
       <article>
         <figure>
           <div class="stage" id="stage">
-            <div id="frame" data-mode="compare" style="--pos: 46%">
+            <div id="frame" data-mode="render" style="--pos: 50%">
               <img
                 class="photo"
                 id="color"
@@ -822,7 +822,7 @@
               />
               <img class="photo" id="stone" src="views/coast-clay.jpg" alt="Clay mesh view of the coastal strait" />
               <div id="split">
-                <input type="range" id="slider" min="0" max="100" value="46" aria-label="Clay mesh split width" />
+                <input type="range" id="slider" min="0" max="100" value="50" aria-label="Clay mesh split width" />
                 <div id="bar"></div>
                 <span class="chip">CLAY</span><span class="chip">CYCLES</span>
               </div>
